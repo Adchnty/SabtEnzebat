@@ -88,11 +88,9 @@ uniqueStudents.forEach((name, i) => {
   title.className = "name";
   title.textContent = `${i + 1}. ${name}`;
   const input = document.createElement("input");
-  input.type = "number";
-  input.min = "0";
-  input.max = "20";
-  input.step = "0.01";
+  input.type = "text";
   input.inputMode = "decimal";
+  input.autocomplete = "off";
   input.placeholder = "از ۲۰";
   input.setAttribute("aria-label", `نمره انضباط ${name}`);
   input.dataset.student = name;
@@ -102,14 +100,26 @@ uniqueStudents.forEach((name, i) => {
 
 document.getElementById("save").addEventListener("click", async () => {
   const error = document.getElementById("error");
-  const fields = [...host.querySelectorAll("input")];
-  const incomplete = fields.some(el => el.value.trim() === "" || !Number.isFinite(Number(el.value)) || Number(el.value) < 0 || Number(el.value) > 20);
+  const fields = [...host.querySelectorAll("input[data-student]")];
+  const toLatinDigits = value => value
+    .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
+    .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+    .replace(/٫/g, ".")
+    .replace(/,/g, ".");
+  const parsedScores = fields.map(el => {
+    const raw = toLatinDigits(el.value.trim());
+    if (raw === "") return null;
+    const score = Number(raw);
+    return Number.isFinite(score) && score >= 0 && score <= 20 ? score : null;
+  });
+  const incomplete = fields.length !== students.length || parsedScores.some(score => score === null);
   if (incomplete) {
+    error.textContent = "برای همه دانش آموز ها نمره گذاشته نشده است!";
     error.style.display = "block";
     return;
   }
   error.style.display = "none";
-  const scores = fields.map(el => ({name: el.dataset.student, score: Number(el.value)}));
+  const scores = fields.map((el, i) => ({name: el.dataset.student, score: parsedScores[i]}));
 
   await document.fonts.ready;
   const canvas = document.createElement("canvas");

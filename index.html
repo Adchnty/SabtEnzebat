@@ -75,8 +75,8 @@ const students = [
 // فهرست از روی دادهٔ کلاس ساخته شده؛ برای جلوگیری از ورود تکراری، نام‌ها را یکتا می‌کنیم.
 const surnameCollator = new Intl.Collator("fa", { sensitivity: "base" });
 students.sort((a, b) => {
-  const surnameA = a.trim().split(/\\s+/).slice(1).join(" ");
-  const surnameB = b.trim().split(/\\s+/).slice(1).join(" ");
+  const surnameA = a.trim().split(/\s+/).slice(1).join(" ");
+  const surnameB = b.trim().split(/\s+/).slice(1).join(" ");
   return surnameCollator.compare(surnameA, surnameB) || surnameCollator.compare(a, b);
 });
 const uniqueStudents = students;

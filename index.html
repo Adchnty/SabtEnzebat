@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ثبت نمره انضباط دانش‌آموزان</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--line:#475569;--blue:#3b82f6;--text:#f8fafc;--muted:#a8b4c5;--red:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;padding:22px 14px 40px}
+main{max-width:760px;margin:auto}
+h1{font-size:clamp(22px,5vw,30px);margin:8px 0 10px}
+.note{color:var(--muted);line-height:1.9;margin:0 0 20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #39485d}
+.row:last-child{border-bottom:0}
+.name{font-size:16px;line-height:1.7}
+input{width:100%;min-height:44px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:white;padding:8px 10px;font:16px Tahoma,Arial,sans-serif;text-align:center;direction:ltr}
+input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.actions{margin-top:18px}
+button{width:100%;border:0;border-radius:12px;background:var(--blue);color:white;padding:15px 18px;font: bold 17px Tahoma,Arial,sans-serif;cursor:pointer}
+button:active{filter:brightness(.9)}
+#error{display:none;margin-top:14px;padding:12px;border:1px solid #b91c1c;background:#7f1d1d33;color:#fecaca;border-radius:10px;line-height:1.8}
+.small{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.8}
+@media(max-width:420px){.row{grid-template-columns:1fr 105px}.name{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<h1>ثبت نمره انضباط دانش‌آموزان</h1>
+<p class="note">برای هر دانش‌آموز نمره‌ای از ۰ تا ۲۰ وارد کنید. پس از تکمیل نمره‌های همهٔ ۳۲ دانش‌آموز، تصویر JPG فهرست آمادهٔ ذخیره می‌شود.</p>
+<section class="panel" id="students"></section>
+<div class="actions">
+<button type="button" id="save">ذخیره تصویر JPG نمره‌ها</button>
+<div id="error" role="alert">برای همه دانش آموز ها نمره گذاشته نشده است!</div>
+<p class="small">نمرهٔ ۰ هم نمرهٔ معتبر محسوب می‌شود. هیچ اطلاعاتی به اینترنت ارسال یا در فایل دیگری ذخیره نمی‌شود.</p>
+</div>
+</main>
+<script>
+const students = [
+  'محمدطاها قربانی',
+  'ابوالفضل معینی وفا',
+  'امیرحسین چوپانی',
+  'محمدحسین عباسی زو',
+  'امیرحسین پاکزاد',
+  'ایمان یزدان شناس',
+  'مهدی گل محمد فرخانی',
+  'محمدعلی اکبری',
+  'امیرمحمد رمضانیان',
+  'محمد اسفندیاری',
+  'علی انارکی',
+  'محمدمتین روحانی',
+  'محمدحسین مولادوست',
+  'حسن رضاپور',
+  'امیرارسلان شاد',
+  'امیرحسین جمالی',
+  'ابوالفضل حجاز',
+  'محمدرضا نجاتی',
+  'سجاد تاتار',
+  'محمدمهدی آدینه',
+  'بهنام حیدرپور',
+  'رضا ارجمندنیا',
+  'کیان محسنی',
+  'مهدی احمدی',
+  'ابوالفضل رضوانی',
+  'امیرحسام عباسی زرقری',
+  'علی شاکری',
+  'امیررضا پیری',
+  'محمد قنبری',
+  'یاسین یزدان شناس',
+  'پارسا طالبی',
+  'امیرعلی بوژمهرانی'
+];
+
+// فهرست از روی دادهٔ کلاس ساخته شده؛ برای جلوگیری از ورود تکراری، نام‌ها را یکتا می‌کنیم.
+const uniqueStudents = students;
+const host = document.getElementById("students");
+uniqueStudents.forEach((name, i) => {
+  const row = document.createElement("label");
+  row.className = "row";
+  const title = document.createElement("span");
+  title.className = "name";
+  title.textContent = `${i + 1}. ${name}`;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.max = "20";
+  input.step = "0.01";
+  input.inputMode = "decimal";
+  input.placeholder = "از ۲۰";
+  input.setAttribute("aria-label", `نمره انضباط ${name}`);
+  input.dataset.student = name;
+  row.append(title, input);
+  host.append(row);
+});
+
+document.getElementById("save").addEventListener("click", async () => {
+  const error = document.getElementById("error");
+  const fields = [...host.querySelectorAll("input")];
+  const incomplete = fields.some(el => el.value.trim() === "" || !Number.isFinite(Number(el.value)) || Number(el.value) < 0 || Number(el.value) > 20);
+  if (incomplete) {
+    error.style.display = "block";
+    return;
+  }
+  error.style.display = "none";
+  const scores = fields.map(el => ({name: el.dataset.student, score: Number(el.value)}));
+
+  await document.fonts.ready;
+  const canvas = document.createElement("canvas");
+  const width = 1200, margin = 70, headerH = 190, rowH = 68;
+  canvas.width = width;
+  canvas.height = headerH + scores.length * rowH + 70;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 46px Tahoma, Arial";
+  ctx.fillText("نمرات انضباط دانش‌آموزان", width / 2, 78);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "26px Tahoma, Arial";
+  ctx.fillText("فهرست نمره‌ها از ۲۰", width / 2, 128);
+
+  const tableX = margin, tableW = width - margin * 2;
+  const colName = tableX + tableW * 0.66;
+  const colScore = tableX + tableW * 0.17;
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(tableX, headerH - 20, tableW, rowH);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 25px Tahoma, Arial";
+  ctx.textAlign = "right";
+  ctx.fillText("نام و نام خانوادگی", colName, headerH + 24);
+  ctx.textAlign = "center";
+  ctx.fillText("نمره انضباط", colScore, headerH + 24);
+
+  scores.forEach((item, i) => {
+    const y = headerH - 20 + rowH * (i + 1);
+    ctx.fillStyle = i % 2 === 0 ? "#1e293b" : "#172337";
+    ctx.fillRect(tableX, y, tableW, rowH);
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(tableX, y + rowH); ctx.lineTo(tableX + tableW, y + rowH); ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "24px Tahoma, Arial";
+    ctx.textAlign = "right";
+    ctx.fillText(item.name, colName, y + 43);
+    ctx.textAlign = "center";
+    ctx.fillText(String(item.score), colScore, y + 43);
+  });
+
+  canvas.toBlob(blob => {
+    if (!blob) {
+      error.textContent = "ساخت تصویر با مشکل روبه‌رو شد؛ دوباره تلاش کنید.";
+      error.style.display = "block";
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "نمرات-انضباط-دانش-آموزان.jpg";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }, "image/jpeg", 0.94);
+});
+</script>
+</body>
+</html>

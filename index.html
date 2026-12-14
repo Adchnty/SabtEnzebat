@@ -114,7 +114,7 @@ document.getElementById("save").addEventListener("click", async () => {
   });
   const incomplete = fields.length !== students.length || parsedScores.some(score => score === null);
   if (incomplete) {
-    error.textContent = "برای همه دانش آموز ها نمره گذاشته نشده است!";
+    error.textContent = "برای همه دانش آموز ها نمره گذاشته نشده است ؛ یا نمره بالای 20 برای کسی گذاشته شده است!";
     error.style.display = "block";
     return;
   }
